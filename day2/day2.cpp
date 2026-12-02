@@ -1,7 +1,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
-#include <string>
+#include <iterator>
 #include <vector>
 
 int quest1d2();
@@ -20,6 +20,12 @@ char to_char(colors color) {
     case b: return 'b';
     case v: return 'v';
     }
+    return '\0';
+}
+
+int travel_distance(colors from, colors to) {
+    const int difference = static_cast<int>(to) - static_cast<int>(from);
+    return difference > 0 ? difference : colors::v + difference;
 }
 
 int quest1d2() {
@@ -46,16 +52,50 @@ int quest1d2() {
             incomming = v;
         }
 
-        if (latest == incomming) {
-            traveldistance += colors::v;
-        } else if (latest > incomming) {
-            traveldistance += ((colors::v - latest) + incomming);
-        } else {
-            traveldistance += (incomming - latest);
-        }
+        traveldistance += travel_distance(latest, incomming);
         latest = incomming;
     }
     return traveldistance;
 }
 
-int quest2d2() { return 1; }
+int quest2d2() {
+    std::fstream file{"day2/input.txt"};
+    char input;
+
+    colors latest{r};
+    std::vector<colors> incomming{};
+    int traveldistance{0};
+
+    while (file.get(input)) {
+        if (input == '\n') { continue; }
+        if (to_char(r) == input) {
+            incomming.emplace_back(r);
+        } else if (to_char(o) == input) {
+            incomming.emplace_back(o);
+        } else if (to_char(y) == input) {
+            incomming.emplace_back(y);
+        } else if (to_char(g) == input) {
+            incomming.emplace_back(g);
+        } else if (to_char(b) == input) {
+            incomming.emplace_back(b);
+        } else {
+            incomming.emplace_back(v);
+        }
+    }
+
+    while (!incomming.empty()) {
+        auto next = incomming.begin();
+        int furthest_distance = travel_distance(latest, *next);
+        for (auto candidate = std::next(next); candidate != incomming.end(); ++candidate) {
+            const int distance = travel_distance(latest, *candidate);
+            if (distance > furthest_distance) {
+                next = candidate;
+                furthest_distance = distance;
+            }
+        }
+        traveldistance += furthest_distance;
+        latest = *next;
+        incomming.erase(next);
+    }
+    return traveldistance;
+}
