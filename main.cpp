@@ -3,6 +3,7 @@
 #include <string>
 
 void day1();
+void day2();
 
 int main(int argc, char** argv) {
     int day = 0;
@@ -11,9 +12,7 @@ int main(int argc, char** argv) {
         if ((arg == "--day" || arg == "-d") && i + 1 < argc) {
             try {
                 day = std::stoi(argv[++i]);
-            } catch (const std::exception&) {
-                day = 0;
-            }
+            } catch (const std::exception&) { day = 0; }
         }
     }
 
@@ -22,6 +21,8 @@ int main(int argc, char** argv) {
 
     if (day == 1) {
         day1();
+    } else if (day == 2) {
+        day2();
     } else {
         std::cerr << "Usage: " << argv[0] << " --day <n>\n";
         return 1;
